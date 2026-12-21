@@ -254,7 +254,7 @@ $('share').onclick=async()=>{
   $('msg').textContent='';
   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);$('msg').textContent='Pronto para colar na conversa.'}catch{$('msg').textContent='Este navegador não permite compartilhar.'}};
-$('mae').value=localStorage.getItem('contracoes-mae')||'';$('mae').oninput=()=>{try{localStorage.setItem('contracoes-mae',$('mae').value)}catch{}};
+try{$('mae').value=localStorage.getItem('contracoes-mae')||''}catch{}$('mae').oninput=()=>{try{localStorage.setItem('contracoes-mae',$('mae').value)}catch{}};
 $('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!(s.items.length||canShare&&s.plan);if($('qrd').open&&canShare)qr()};
 
 /* outra aba aberta no mesmo celular */
