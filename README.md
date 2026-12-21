@@ -28,6 +28,7 @@ Quem tiver o link, ou uma foto do QR code, vê as contrações e o nome da mãe.
 Na engrenagem:
 
 - **Anotar a intensidade**: coluna na tabela e pergunta no fim de cada contração. Começa desligado.
+- **Modo leitura**: esconde o botão e deixa só a tabela, com filtro de 1 hora, 6 horas ou 1 dia. Quem abre um link compartilhado já entra nele. Desligar ali volta para as contrações do próprio celular.
 
 ## Dados
 

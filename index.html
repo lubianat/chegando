@@ -67,7 +67,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 #cores span{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--btn) 60%,var(--on) 60%)}
 #inst p{margin:0 0 10px}#inst h3{font-size:16px;font-weight:600;color:var(--soft);margin:18px 0 2px}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:10px 0;line-height:1.35;font-size:17px;overflow-wrap:anywhere;cursor:pointer}.it input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--btn)}.it input:checked+span{color:var(--soft)}
 .bye{text-align:center;margin:36px 0 0;color:var(--soft)}
-html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!important}html.view td button{pointer-events:none}html.view tbody tr{cursor:default}
+html.view :is(#go,#say,#undo,#other,#add,#clear,#now){display:none!important}html.view td button{pointer-events:none}html.view tbody tr{cursor:default}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -117,7 +117,7 @@ html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!importa
 <p id="err" class="muted" role="alert"></p>
 <div class="row"><button class="link" type="submit">Guardar</button><button id="del" class="link" type="button">Apagar esta</button><button id="no" class="link" type="button">Voltar</button></div></form></dialog>
 <dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
-<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Anotar a intensidade</span></label></div><div class="row"><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Anotar a intensidade</span></label></div><div class="it"><label><input id="leitura" type="checkbox"><span>Modo leitura</span></label></div><div class="row"><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
 <h3>Android, no Chrome</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
 <h3>Android, no Firefox</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b>.</p>
@@ -128,7 +128,7 @@ html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!importa
 <script src="qr.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),mae=()=>$('mae').value.trim(),KEY='contracoes-v1',view=location.hash.startsWith('#v='),LOOK='contracoes-jeito',H=36e5;
+const $=i=>document.getElementById(i),mae=()=>$('mae').value.trim(),KEY='contracoes-v1',view=location.hash.startsWith('#v='),LOOK='contracoes-jeito',H=36e5,ro=()=>view||look.leitura;
 let s={items:[],gone:[],active:null,plan:'',planAt:0},last=null,edit=null;
 
 const canShare=/^https?:$/.test(location.protocol)&&self===top&&typeof qrcode==='function';
@@ -143,9 +143,9 @@ const FORMAS={
   bebe:['Bebê','<circle cx="16" cy="112" r="15"/><circle cx="184" cy="112" r="15"/><circle cx="100" cy="112" r="84"/><path fill="none" stroke-width="7" d="M100 32c-16-8-14-27 1-27 12 0 14 16 3 16"/><path class="face" d="M56 72q9 8 18 0M126 72q9 8 18 0M86 168q14 11 28 0"/>']};
 const svg=f=>`<svg class="shape" viewBox="0 0 200 200" aria-hidden="true">${FORMAS[f][1]}</svg>`;
 let look={cor:'rosa',forma:'circulo',intensidade:false,janela:24};
-const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.intensidade=o.intensidade===true}catch{}};
+const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.intensidade=o.intensidade===true;look.leitura=o.leitura===true;if([1,6,24].includes(o.janela))look.janela=o.janela}catch{}};
 function dress(){
-  $('ask').checked=look.intensidade;
+  $('ask').checked=look.intensidade;$('leitura').checked=ro();document.documentElement.classList.toggle('view',ro());$('span').hidden=!ro();if(!view){$('who').hidden=!ro();$('who').textContent='Contrações'+(mae()?' de '+mae():'')}if(ro())pickSpan(look.janela);
   document.documentElement.dataset.cor=look.cor;$('go').dataset.forma=look.forma;$('art').innerHTML=svg(look.forma);
   for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)}
 $('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="cor" data-v="${c}" aria-label="${CORES[c]}"><span data-cor="${c}"></span></button>`).join('');
@@ -156,6 +156,7 @@ $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!na
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
 $('ask').onchange=()=>{look.intensidade=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
 $('qrbox').hidden=!canShare;
+$('leitura').onchange=()=>{if(view&&!$('leitura').checked){location.href=location.pathname;return}look.leitura=$('leitura').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress();draw()};
 $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
 
 /* dados */
@@ -194,11 +195,11 @@ function tick(){
 function draw(){
   s.items.sort((x,y)=>x.a-y.a);const f=document.createDocumentFragment();
   const cell=(tr,v)=>{const c=document.createElement('td');c.append(v);tr.append(c);return c};
-  const since=view?Date.now()-look.janela*H:-Infinity;
+  const since=ro()?Date.now()-look.janela*H:-Infinity;
   for(let i=s.items.length-1;i>=0&&s.items[i].a>since;i--){const x=s.items[i],p=s.items[i-1],tr=document.createElement('tr'),b=document.createElement('button');
     b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
-    cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));if(!view)tr.onclick=()=>open(x);f.append(tr)}
-  $('past').classList.toggle('nof',view?!s.items.some(x=>x.f):!look.intensidade);
+    cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));if(!ro())tr.onclick=()=>open(x);f.append(tr)}
+  $('past').classList.toggle('nof',ro()?!s.items.some(x=>x.f):!look.intensidade);
   $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!s.items.length;if($('qrd').open&&canShare)qr();tick()}
 
 /* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
@@ -243,9 +244,9 @@ function receive(){
   if(location.hash.startsWith('#c='))return merge();
   if(!view)return;let d;
   try{d=unpack(location.hash.slice(3))}catch{note('Link incompleto. Peça de novo.');return}
-  s={items:d.items,gone:[],active:null,plan:'',planAt:0};$('who').textContent='Contrações'+(d.name?' de '+d.name:'');$('who').hidden=false;$('span').hidden=false;pickSpan(look.janela);draw()}
+  s={items:d.items,gone:[],active:null,plan:'',planAt:0};$('who').textContent='Contrações'+(d.name?' de '+d.name:'');$('who').hidden=false;draw()}
 const JANELA={1:'1 hora',6:'6 horas',24:'1 dia'};
-function pickSpan(n){look.janela=n;$('span').replaceChildren(...Object.keys(JANELA).map(k=>{const b=document.createElement('button');b.type='button';b.textContent=JANELA[k];b.setAttribute('aria-pressed',+k===n);b.onclick=()=>{pickSpan(+k);draw()};return b}))}
+function pickSpan(n){look.janela=n;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}$('span').replaceChildren(...Object.keys(JANELA).map(k=>{const b=document.createElement('button');b.type='button';b.textContent=JANELA[k];b.setAttribute('aria-pressed',+k===n);b.onclick=()=>{pickSpan(+k);draw()};return b}))}
 let nt;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('note').hidden=true,9000)};
 $('say').insertAdjacentHTML('beforebegin','<p id="note" class="muted" style="text-align:center" role="status" hidden></p>');
 
@@ -283,7 +284,7 @@ addEventListener('storage',e=>{if(e.key===KEY)again()});addEventListener('focus'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});
 addEventListener('hashchange',()=>{if(view||location.hash.startsWith('#v='))location.reload();else if(location.hash.startsWith('#c='))merge()});
 
-const start=o=>{readLook();dress();if(view)document.documentElement.classList.add('view');else read();if(!s.items.length&&s.active===null&&o&&o.items)load(o);done();receive();setInterval(tick,500)};
+const start=o=>{readLook();dress();if(!view)read();if(!s.items.length&&s.active===null&&o&&o.items)load(o);done();receive();setInterval(tick,500)};
 const h=window.claude?.hot;h?.snapshot?.(()=>s);
 if(h?.ready)h.ready(start);else start(h?.data);
 if('serviceWorker' in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
