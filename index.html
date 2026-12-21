@@ -269,10 +269,10 @@ $('del').onclick=()=>{snap();drop(edit);$('dlg').close();done()};
 $('clear').onclick=()=>$('sure').showModal();$('keep').onclick=()=>$('sure').close();
 $('yes').onclick=()=>{snap();s.items=[];s.active=null;$('sure').close();done()};
 $('share').onclick=async()=>{
-  const now=Date.now(),n=s.items.length,today=day(now),h=s.items.filter(x=>x.a>now-H&&x.a<=now),g=h.slice(1).map((x,i)=>x.a-h[i].a);
-  const r=s.items.map((x,i)=>`• ${day(x.a)===today?'':day(x.a)+' '}${hm(x.a)} · dura ${mmss(x.b-x.a)}${i?` · a cada ${mmss(x.a-s.items[i-1].a)}`:''}${x.f?' · '+FORCA[x.f]:''}`).slice(-10).reverse().join('\n');
-  const top=h.length?`*Última hora:* ${h.length===1?'1 contração':h.length+' contrações'}\nIntervalo médio: *${g.length?mmss(avg(g)):'–'}*\nDuração média: *${mmss(avg(h.map(x=>x.b-x.a)))}*`:'Nenhuma contração na última hora.';
-  const text=`🤰 *Contrações${mae()?' de '+mae():''}*\n${today} às ${hm(now)}\n\n${top}\n\n*${n>10?'Últimas 10':'Contrações'}*\n${r}${canShare?'\n\n🔗 Tabela completa:\n'+url().u:''}`;
+  /* ponytail: tabela em bloco de código para alinhar no WhatsApp; até 30 linhas para caber na mensagem */
+  const now=Date.now(),n=s.items.length,F=look.intensidade||s.items.some(x=>x.f),c=(v,w)=>String(v).padEnd(w);
+  const r=s.items.map((x,i)=>c(hm(x.a),8)+c(hm(x.b),7)+c(i?mmss(x.a-s.items[i-1].a):'–',7)+mmss(x.b-x.a)+(F&&x.f?'  '+FORCA[x.f]:'')).slice(-30).reverse();
+  const text=`🤰 *Contrações${mae()?' de '+mae():''}*${n>30?' (últimas 30)':''}\n\`\`\`\n${c('Início',8)+c('Fim',7)+c('Freq.',7)+'Dur.'+(F?'  Força':'')}\n${r.join('\n')}\n\`\`\`${canShare?'\n🔗 '+url().u:''}`;
   $('msg').textContent='';
   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);$('msg').textContent='Pronto para colar na conversa.'}catch{$('msg').textContent='Este navegador não permite compartilhar.'}};
