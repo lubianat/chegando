@@ -18,7 +18,8 @@ Toque na engrenagem e depois em **Instalar no celular**. Lá estão os passos pa
 Lá embaixo, em **Compartilhar**:
 
 - **Enviar resumo** manda um texto com as últimas contrações e o link da tabela, bom para o WhatsApp.
-- **Enviar link** ou **Mostrar QR code** mandam a tabela como está agora. Quem abrir só vê, sem poder marcar nem mudar nada. Para ver as novidades, mande de novo.
+- **Enviar link** manda a tabela como está agora, com filtro de 1 hora, 6 horas ou 1 dia. Quem abrir só vê, sem poder marcar nem mudar nada. Para ver as novidades, mande de novo.
+- **Mostrar QR code** é para dois celulares que marcam contrações. Leia com a câmera do outro: as contrações dos dois se juntam, sem repetir. Para os dois ficarem iguais, cada um lê o código do outro.
 
 Quem tiver o link, ou uma foto do QR code, vê as contrações e o nome da mãe.
 
@@ -27,7 +28,6 @@ Quem tiver o link, ou uma foto do QR code, vê as contrações e o nome da mãe.
 Na engrenagem:
 
 - **Anotar a intensidade**: coluna na tabela e pergunta no fim de cada contração. Começa desligado.
-- **Link e QR code só para ver**: quem abre vê a tabela, com filtro de 1 hora, 6 horas ou 1 dia, sem poder mexer. Começa ligado. Desligado, o link junta as contrações dos dois celulares, sem repetir.
 
 ## Dados
 

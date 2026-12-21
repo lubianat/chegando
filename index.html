@@ -97,12 +97,12 @@ html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!importa
 <p id="msg" class="muted" aria-live="polite"></p>
 <div id="qrbox">
 <h3>Link</h3>
-<p id="lsay">Quem abrir o link vê a tabela como está agora, sem poder mexer.</p>
+<p>Quem abrir o link vê a tabela como está agora, sem poder mexer.</p>
 <button id="link" type="button">Enviar link</button>
 <p id="lmsg" class="muted" aria-live="polite"></p>
 <details id="qrd"><summary>Mostrar QR code</summary>
 <div id="qr"></div>
-<p id="qrsay">Aponte a câmera do outro celular para o código.</p>
+<p id="qrsay"></p>
 </details>
 </div>
 </details>
@@ -117,7 +117,7 @@ html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!importa
 <p id="err" class="muted" role="alert"></p>
 <div class="row"><button class="link" type="submit">Guardar</button><button id="del" class="link" type="button">Apagar esta</button><button id="no" class="link" type="button">Voltar</button></div></form></dialog>
 <dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
-<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Anotar a intensidade</span></label></div><div class="it"><label><input id="ler" type="checkbox"><span>Link e QR code só para ver</span></label></div><div class="row"><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Anotar a intensidade</span></label></div><div class="row"><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
 <h3>Android, no Chrome</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
 <h3>Android, no Firefox</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b>.</p>
@@ -142,10 +142,10 @@ const FORMAS={
   lotus:['Lótus','<g style="stroke:var(--bg);stroke-width:3"><path d="M100 178C52 180 12 160 2 116c46-8 82 18 98 62Z"/><path d="M100 178c48 2 88-18 98-62-46-8-82 18-98 62Z"/><path d="M100 178C48 166 20 110 26 46c44 24 70 72 74 132Z"/><path d="M100 178c52-12 80-68 74-132-44 24-70 72-74 132Z"/><path d="M100 180C26 150 30 66 100 10c70 56 74 140 0 170Z"/></g>'],
   bebe:['Bebê','<circle cx="16" cy="112" r="15"/><circle cx="184" cy="112" r="15"/><circle cx="100" cy="112" r="84"/><path fill="none" stroke-width="7" d="M100 32c-16-8-14-27 1-27 12 0 14 16 3 16"/><path class="face" d="M56 72q9 8 18 0M126 72q9 8 18 0M86 168q14 11 28 0"/>']};
 const svg=f=>`<svg class="shape" viewBox="0 0 200 200" aria-hidden="true">${FORMAS[f][1]}</svg>`;
-let look={cor:'rosa',forma:'circulo',intensidade:false,ler:true,janela:24};
-const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.intensidade=o.intensidade===true;look.ler=o.ler!==false}catch{}};
+let look={cor:'rosa',forma:'circulo',intensidade:false,janela:24};
+const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.intensidade=o.intensidade===true}catch{}};
 function dress(){
-  $('ask').checked=look.intensidade;$('ler').checked=look.ler;$('lsay').textContent=look.ler?'Quem abrir o link vê a tabela como está agora, sem poder mexer.':'Quem abrir o link junta estas contrações às do celular dele, sem repetir.';
+  $('ask').checked=look.intensidade;
   document.documentElement.dataset.cor=look.cor;$('go').dataset.forma=look.forma;$('art').innerHTML=svg(look.forma);
   for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)}
 $('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="cor" data-v="${c}" aria-label="${CORES[c]}"><span data-cor="${c}"></span></button>`).join('');
@@ -155,7 +155,6 @@ $('set').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;look[b.da
 $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
 $('ask').onchange=()=>{look.intensidade=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
-$('ler').onchange=()=>{look.ler=$('ler').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}if($('qrd').open&&canShare)qr()};
 $('qrbox').hidden=!canShare;
 $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
 
@@ -216,18 +215,18 @@ function unpack(t){
   const max=Date.now()/1000+86400,g=q=>{const n=v(),r=[];if(n>3000)throw 0;let p=0;for(let j=0;j<n;j++){const a=p+v(),e=v(),d=q?Math.floor(e/4):e;if(a<1.5e9||a>max||d<1||d>86400)throw 0;r.push([a,d,q?e%4:0]);p=a}return r};
   const items=g(ver>1),gone=g().map(x=>x[0]+'-'+x[1]),planAt=v()*1000,nl=ver>2?v():0,name=new TextDecoder().decode(o.slice(i,i+=nl));
   return{name,items:items.map(([a,d,f])=>({a:a*1000,b:(a+d)*1000,...(f?{f}:{})})),gone,planAt,plan:new TextDecoder().decode(o.slice(i)).slice(0,600)}}
-function url(){
-  const base=location.origin+location.pathname+(look.ler?'#v=':'#c='),gone=s.gone.slice(-20);let n=s.items.length,u;
+function url(h='#v='){
+  const base=location.origin+location.pathname+h,gone=s.gone.slice(-20);let n=s.items.length,u;
   do u=base+pack(s.items.slice(s.items.length-n),gone,'');while(u.length>MAX&&n>0&&(n=Math.max(0,n-5),true));
   return{u,n}}
 function qr(){
-  const {u,n}=url(),q=qrcode(0,'M');q.addData(u,'Byte');q.make();
+  const {u,n}=url('#c='),q=qrcode(0,'M');q.addData(u,'Byte');q.make();
   /* ponytail: módulos arredondados; cantos ficam quadrados porque arredondados atrapalham leitores mais simples */
   const m=q.getModuleCount(),F=(r,c)=>(r<7||r>=m-7)&&(c<7||c>=m-7)&&!(r>=m-7&&c>=m-7);let d='',e='';
   for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(q.isDark(r,c)&&!F(r,c))d+=`M${c+.35} ${r}h.3a.35 .35 0 0 1 .35.35v.3a.35 .35 0 0 1-.35.35h-.3a.35 .35 0 0 1-.35-.35v-.3a.35 .35 0 0 1 .35-.35`;
   for(const [x,y] of [[0,0],[m-7,0],[0,m-7]])e+=`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" fill="none" stroke="currentColor"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
   $('qr').innerHTML=`<svg viewBox="-1 -1 ${m+2} ${m+2}" fill="currentColor" role="img" aria-label="QR code">${e}<path d="${d}"/></svg>`;
-  $('qrsay').textContent=n<s.items.length?`Aponte a câmera do outro celular para o código. Vão só as últimas ${n} contrações.`:'Aponte a câmera do outro celular para o código.'}
+  $('qrsay').textContent=n<s.items.length?`Aponte a câmera do outro celular para o código. As contrações dos dois se juntam, sem repetir. Vão só as últimas ${n}.`:'Aponte a câmera do outro celular para o código. As contrações dos dois se juntam, sem repetir.'}
 $('qrd').ontoggle=()=>{if($('qrd').open&&canShare){last=null;qr();tick()}};
 $('link').onclick=async()=>{$('lmsg').textContent='';if(navigator.share)try{await navigator.share({url:url().u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
 /* #v= só leitura, não mistura com as contrações deste celular; #c= junta as contrações dos dois */
