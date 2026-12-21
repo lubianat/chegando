@@ -40,7 +40,7 @@ button{cursor:pointer;min-height:44px;border:0;background:none;padding:6px 0;tex
 #say,#sum{text-align:center}#sum{font-size:15px;color:var(--soft)}#say{min-height:30px}#undo{display:block;margin:0 auto 10px;font-size:16px}
 .more{margin-top:26px;border-top:1px solid var(--line)}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0}details[open]{padding-bottom:16px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;padding:6px 0}td{text-align:right;padding:0;border-top:1px solid var(--line);height:44px}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td button{width:100%;font-variant-numeric:tabular-nums}tbody tr{cursor:pointer}.when{display:inline-block;line-height:1.25;padding:6px 0;text-align:left}.when small{display:block;font-size:13px;color:var(--soft)}
-.small{font-size:16px}#share,#toqr{margin:0;border:1px solid var(--btn);border-radius:22px;padding:6px 22px;color:var(--btn);font-weight:600;font-size:16px}#msg{text-align:center;margin:0}
+.small{font-size:16px}#share{display:block;margin:0 0 6px;border:1px solid var(--btn);border-radius:22px;padding:6px 22px;color:var(--btn);font-weight:600;font-size:16px}#msg{margin:0 0 8px}#other h3{font-size:16px;font-weight:600;color:var(--soft);margin:14px 0 4px}
 .bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px;vertical-align:middle}.bars i{width:5px;border-radius:2px;background:var(--line)}.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:11px}.bars i:nth-child(3){height:16px}.bars i.y{background:var(--btn)}
 th,td{white-space:nowrap}.nof th:last-child,.nof td:last-child{display:none}
 #now{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 32px));margin-top:4px;padding:16px 14px 8px;background:var(--bg);border:1px solid var(--soft);border-radius:20px;box-shadow:0 10px 32px #0004;text-align:center;outline:0}#now::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--bg);border:solid var(--soft);border-width:1px 0 0 1px;transform:rotate(45deg)}#now p{margin:0 0 10px;font-weight:600}#now .link{font-size:16px}
@@ -67,17 +67,23 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <p id="sum" hidden></p>
 
 <section id="past" hidden>
-<div class="pick"><button id="share" type="button">Mensagem para o zap</button><button id="toqr" type="button">Link ou QR code</button></div>
-<p id="msg" class="muted" aria-live="polite"></p>
 <table><thead><tr><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Freq.</th><th scope="col">Duração</th><th scope="col">Força</th></tr></thead><tbody id="list"></tbody></table>
 <div class="row small"><button id="add" class="link" type="button">Acrescentar</button><button id="clear" class="link" type="button">Apagar tudo</button></div>
 </section>
 <div class="more">
-<details id="other" hidden><summary>QR code</summary>
+<details id="other" hidden><summary>Compartilhar</summary>
+<h3>Mensagem</h3>
+<p>Envie um resumo das últimas contrações pelo WhatsApp ou copie para colar onde quiser.</p>
+<button id="share" type="button">Enviar resumo</button>
+<p id="msg" class="muted" aria-live="polite"></p>
+<div id="qrbox">
+<h3>Link ou QR code</h3>
+<p>Mande o estado atual para outro celular. As contrações dos dois se juntam, sem repetir.</p>
 <div id="qr"></div>
-<p id="qrsay">Leia com a câmera do outro celular.</p>
+<p id="qrsay">Aponte a câmera do outro celular para o código.</p>
 <button id="link" class="link" type="button">Copiar link</button>
 <p id="lmsg" class="muted" aria-live="polite"></p>
+</div>
 </details>
 <details id="team" hidden><summary>Combinados com a equipe</summary>
 <label for="plan">Hora de ligar, maternidade, telefones</label>
@@ -97,10 +103,10 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular. Os combinados com a equipe continuam aqui.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Perguntar a força no fim</span></label></div><div class="it"><label><input id="team-on" type="checkbox"><span>Combinados com a equipe</span></label></div><div class="row"><button id="bag" class="link" type="button">Mala da maternidade</button><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
-<h3>Android, no Chrome</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
-<h3>Android, no Firefox</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b>.</p>
-<h3>iPhone, no Safari</h3><p>Compartilhar, <b>Adicionar à Tela de Início</b>.</p>
-<p class="muted">No iPhone, o ícone tem uma lista própria, separada do navegador. O QR code abre no navegador.</p>
+<h3>Android, no Chrome</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
+<h3>Android, no Firefox</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b>.</p>
+<h3>iPhone, no Safari</h3><p>Toque em Compartilhar e escolha <b>Adicionar à Tela de Início</b>.</p>
+<p class="muted">Atenção no iPhone: o ícone guarda uma lista separada da do Safari. Para juntar contrações de dois celulares, use o Safari.</p>
 <button id="iv" class="link" type="button">Voltar</button></dialog>
 <dialog id="mala" aria-labelledby="mt"><div class="top"><button id="mv" class="link" type="button">Voltar</button><h2 id="mt">Mala da maternidade</h2>
 <p id="mn" class="muted" aria-live="polite"></p></div>
@@ -159,7 +165,7 @@ $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!na
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
 $('ask').onchange=()=>{look.forca=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
 $('team-on').onchange=()=>{look.plano=$('team-on').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress()};
-$('toqr').hidden=!canShare;$('toqr').onclick=()=>{$('other').open=true;$('other').scrollIntoView({behavior:'smooth'})};
+$('qrbox').hidden=!canShare;
 $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
 
 /* dados */
@@ -202,7 +208,7 @@ function draw(){
     b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
     cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));tr.onclick=()=>open(x);f.append(tr)}
   $('past').classList.toggle('nof',!look.forca&&!s.items.some(x=>x.f));
-  $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!canShare||!(s.items.length||s.plan);if($('other').open)qr();tick()}
+  $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!(s.items.length||canShare&&s.plan);if($('other').open&&canShare)qr();tick()}
 
 /* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
 const MAX=1200;
@@ -224,8 +230,8 @@ function url(){
   return{u,n}}
 function qr(){
   const {u,n}=url(),q=qrcode(0,'L');q.addData(u,'Byte');q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
-  $('qrsay').textContent=n<s.items.length?`Leia com a câmera do outro celular. Inclui as últimas ${n} contrações.`:'Leia com a câmera do outro celular.'}
-$('other').ontoggle=()=>{if($('other').open){last=null;qr();tick()}};
+  $('qrsay').textContent=n<s.items.length?`Aponte a câmera do outro celular para o código. Vão só as últimas ${n} contrações.`:'Aponte a câmera do outro celular para o código.'}
+$('other').ontoggle=()=>{if($('other').open&&canShare){last=null;qr();tick()}};
 $('link').onclick=async()=>{try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
 function receive(){
   if(!location.hash.startsWith('#c='))return;
@@ -265,7 +271,7 @@ $('share').onclick=async()=>{
   $('msg').textContent='';
   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);$('msg').textContent='Pronto para colar na conversa.'}catch{$('msg').textContent='Este navegador não permite compartilhar.'}};
-$('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!canShare||!(s.items.length||s.plan);if($('other').open)qr()};
+$('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!(s.items.length||canShare&&s.plan);if($('other').open&&canShare)qr()};
 
 /* outra aba aberta no mesmo celular */
 const again=()=>{const p=JSON.stringify(s);read();if(JSON.stringify(s)!==p){last=null;if(document.activeElement!==$('plan'))$('plan').value=s.plan;draw()}};
