@@ -189,7 +189,7 @@ function stats(){const now=Date.now(),r=s.items.filter(x=>x.a>now-H&&x.a<=now),g
 function tick(){
   const on=s.active!==null,el=Date.now()-s.active;
   $('go').classList.toggle('on',on);$('word').textContent=on?'Fim':'Início';$('clock').hidden=!on;if(on)$('clock').textContent=mmss(el);
-  const t=on?(el>18e4?'Toque no fim. O tempo pode ser corrigido na lista.':'Toque de novo no fim.'):'Toque no início de cada contração.';
+  const first=!s.items.length,t=on?(el>18e4?'Toque no fim. O tempo pode ser corrigido na lista.':first?'Toque de novo no fim.':''):first?'Toque no início de cada contração.':'';
   if($('say').textContent!==t)$('say').textContent=t;
   const q=stats();if($('sum').textContent!==q)$('sum').textContent=q;$('sum').hidden=!q;$('undo').hidden=!last}
 function draw(){
