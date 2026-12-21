@@ -72,6 +72,8 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 </section>
 <div class="more">
 <details id="other" hidden><summary>Compartilhar</summary>
+<label for="mae">Nome da mãe</label>
+<input id="mae" maxlength="40" autocomplete="off" style="max-width:240px">
 <h3>Mensagem</h3>
 <p>Envie um resumo pelo WhatsApp, com o link para a tabela completa.</p>
 <button id="share" type="button">Enviar resumo</button>
@@ -248,10 +250,11 @@ $('clear').onclick=()=>$('sure').showModal();$('keep').onclick=()=>$('sure').clo
 $('yes').onclick=()=>{snap();s.items=[];s.active=null;$('sure').close();done()};
 $('share').onclick=async()=>{
   const now=Date.now(),n=s.items.length,r=s.items.map((x,i)=>`${day(x.a)}, ${hm(x.a)}, duração ${mmss(x.b-x.a)}${i?`, freq. ${mmss(x.a-s.items[i-1].a)}`:''}${x.f?', '+FORCA[x.f]:''}`).slice(-10).reverse().join('\n');
-  const text=`Contrações, ${day(now)} às ${hm(now)}\n${stats()||'Nenhuma na última hora.'}\n\n${n>10?'Últimas 10:\n':''}${r}${canShare?'\n\nTabela completa: '+url().u:''}`;
+  const mae=$('mae').value.trim(),text=`Contrações${mae?' de '+mae:''}, ${day(now)} às ${hm(now)}\n${stats()||'Nenhuma na última hora.'}\n\n${n>10?'Últimas 10:\n':''}${r}${canShare?'\n\nTabela completa: '+url().u:''}`;
   $('msg').textContent='';
   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);$('msg').textContent='Pronto para colar na conversa.'}catch{$('msg').textContent='Este navegador não permite compartilhar.'}};
+$('mae').value=localStorage.getItem('contracoes-mae')||'';$('mae').oninput=()=>{try{localStorage.setItem('contracoes-mae',$('mae').value)}catch{}};
 $('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!(s.items.length||canShare&&s.plan);if($('qrd').open&&canShare)qr()};
 
 /* outra aba aberta no mesmo celular */
