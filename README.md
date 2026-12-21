@@ -13,15 +13,14 @@ Uma página simples para marcar o início e o fim de cada contração. Em portug
 
 Toque na engrenagem e depois em **Instalar no celular**. Lá estão os passos para Chrome, Firefox e iPhone.
 
-## Dois celulares
+## Compartilhar
 
-Em um celular, abra **Compartilhar** lá embaixo. Aponte a câmera do outro celular para o QR code, ou mande o link. As contrações se juntam, sem repetir. Para os dois ficarem iguais, cada um lê o código do outro. A cada novidade, leia de novo.
+Lá embaixo, em **Compartilhar**:
 
-- O código leva as contrações e, se estiverem ligados, os combinados com a equipe. Quem tiver uma foto do código, ou o link, consegue ver esses dados.
-- Se os dois celulares marcarem a mesma contração, fica a que começa primeiro.
-- "Apagar tudo" vale só para um celular.
-- No iPhone, o ícone na Tela de Início guarda uma lista separada da do Safari, e a câmera leva o link para o Safari. Para juntar as contrações pelo QR code, use o Safari, sem o ícone.
-- No Android, use o navegador que a câmera usa para abrir links.
+- **Enviar resumo** manda um texto com as últimas contrações e o link da tabela, bom para o WhatsApp.
+- **Enviar link** ou **Mostrar QR code** mandam a tabela como está agora. Quem abrir só vê, sem poder marcar nem mudar nada. Para ver as novidades, mande de novo.
+
+Quem tiver o link, ou uma foto do QR code, vê as contrações e, se estiverem ligados, os combinados com a equipe.
 
 ## Opções
 

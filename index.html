@@ -67,6 +67,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 #cores span{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--btn) 60%,var(--on) 60%)}
 #inst p{margin:0 0 10px}#inst h3{font-size:16px;font-weight:600;color:var(--soft);margin:18px 0 2px}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:10px 0;line-height:1.35;font-size:17px;overflow-wrap:anywhere;cursor:pointer}.it input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--btn)}.it input:checked+span{color:var(--soft)}
 .bye{text-align:center;margin:36px 0 0;color:var(--soft)}
+html.view :is(#go,#say,#undo,#gear,#other,#add,#clear,#now){display:none!important}html.view td button{pointer-events:none}html.view tbody tr{cursor:default}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -94,7 +95,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <p id="msg" class="muted" aria-live="polite"></p>
 <div id="qrbox">
 <h3>Link</h3>
-<p>Mande o estado atual para outro celular. As contrações dos dois se juntam, sem repetir.</p>
+<p>Quem abrir o link vê a tabela como está agora, sem poder mexer.</p>
 <button id="link" type="button">Enviar link</button>
 <p id="lmsg" class="muted" aria-live="polite"></p>
 <details id="qrd"><summary>Mostrar QR code</summary>
@@ -130,7 +131,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <script src="qr.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='contracoes-v1',LOOK='contracoes-jeito',H=36e5;
+const $=i=>document.getElementById(i),KEY='contracoes-v1',view=location.hash.startsWith('#c='),LOOK='contracoes-jeito',H=36e5;
 let s={items:[],gone:[],active:null,plan:'',planAt:0},last=null,edit=null;
 
 const canShare=/^https?:$/.test(location.protocol)&&self===top&&typeof qrcode==='function';
@@ -163,7 +164,7 @@ $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
 /* dados */
 const load=o=>{if(o&&Array.isArray(o.items))s={items:o.items.filter(x=>x&&Number.isFinite(x.a)&&Number.isFinite(x.b)).map(x=>[1,2,3].includes(x.f)?{a:x.a,b:x.b,f:x.f}:{a:x.a,b:x.b}),gone:Array.isArray(o.gone)?o.gone.filter(k=>/^\d+-\d+$/.test(k)):[],active:Number.isFinite(o.active)?o.active:null,plan:[o.plan,o.tel].filter(Boolean).join('\n'),planAt:Number(o.planAt)||0}};
 const read=()=>{try{const v=localStorage.getItem(KEY);if(v)load(JSON.parse(v))}catch{}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch{$('warn').hidden=false}};
+const save=()=>{if(view)return;try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch{$('warn').hidden=false}};
 const sec=x=>[Math.floor(x.a/1000),Math.max(1,Math.round((x.b-x.a)/1000))],key=x=>sec(x).join('-');
 const snap=()=>{last=JSON.stringify(s)};
 const done=()=>{save();draw()};
@@ -198,8 +199,8 @@ function draw(){
   const cell=(tr,v)=>{const c=document.createElement('td');c.append(v);tr.append(c);return c};
   for(let i=s.items.length-1;i>=0;i--){const x=s.items[i],p=s.items[i-1],tr=document.createElement('tr'),b=document.createElement('button');
     b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
-    cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));tr.onclick=()=>open(x);f.append(tr)}
-  $('past').classList.toggle('nof',!look.intensidade);
+    cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));if(!view)tr.onclick=()=>open(x);f.append(tr)}
+  $('past').classList.toggle('nof',view?!s.items.some(x=>x.f):!look.intensidade);
   $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!(s.items.length||canShare&&s.plan);if($('qrd').open&&canShare)qr();tick()}
 
 /* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
@@ -230,17 +231,11 @@ function qr(){
   $('qrsay').textContent=n<s.items.length?`Aponte a câmera do outro celular para o código. Vão só as últimas ${n} contrações.`:'Aponte a câmera do outro celular para o código.'}
 $('qrd').ontoggle=()=>{if($('qrd').open&&canShare){last=null;qr();tick()}};
 $('link').onclick=async()=>{$('lmsg').textContent='';if(navigator.share)try{await navigator.share({url:url().u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
+/* link ou QR code: só leitura, não mistura com as contrações deste celular */
 function receive(){
-  if(!location.hash.startsWith('#c='))return;
-  const h=location.hash.slice(3);history.replaceState(null,'',location.pathname);let d;
-  try{d=unpack(h)}catch{note('QR code incompleto. Leia de novo.');return}
-  read();snap();const before=new Set(s.items.map(key));
-  s.gone=[...new Set([...s.gone,...d.gone])];const gone=new Set(s.gone),all=new Map();
-  for(const x of [...d.items,...s.items])if(!gone.has(key(x))){const y=all.get(key(x)),f=y?.f||x.f;all.set(key(x),f?{...x,f}:x)}
-  s.items=[];for(const x of [...all.values()].sort((x,y)=>sec(x)[0]-sec(y)[0]||sec(x)[1]-sec(y)[1])){const p=s.items.at(-1);if(!p||sec(x)[0]+1>=sec(p)[0]+sec(p)[1])s.items.push(x)}
-  if(d.plan&&(!s.plan||d.planAt>s.planAt)){s.plan=d.plan;s.planAt=d.planAt;$('plan').value=s.plan}
-  const n=s.items.filter(x=>!before.has(key(x))).length;done();
-  note(n?(n===1?'Uma contração nova do outro celular.':`${n} contrações novas do outro celular.`):'Tudo igual ao outro celular.')}
+  if(!view)return;let d;
+  try{d=unpack(location.hash.slice(3))}catch{note('Link incompleto. Peça de novo.');return}
+  s={items:d.items,gone:[],active:null,plan:d.plan,planAt:d.planAt};$('plan').value=s.plan;$('plan').readOnly=true;$('team').hidden=!s.plan;draw()}
 let nt;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('note').hidden=true,9000)};
 $('say').insertAdjacentHTML('beforebegin','<p id="note" class="muted" style="text-align:center" role="status" hidden></p>');
 
@@ -274,12 +269,12 @@ try{$('mae').value=localStorage.getItem('contracoes-mae')||''}catch{}$('mae').on
 $('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!(s.items.length||canShare&&s.plan);if($('qrd').open&&canShare)qr()};
 
 /* outra aba aberta no mesmo celular */
-const again=()=>{const p=JSON.stringify(s);read();if(JSON.stringify(s)!==p){last=null;if(document.activeElement!==$('plan'))$('plan').value=s.plan;draw()}};
+const again=()=>{if(view)return;const p=JSON.stringify(s);read();if(JSON.stringify(s)!==p){last=null;if(document.activeElement!==$('plan'))$('plan').value=s.plan;draw()}};
 addEventListener('storage',e=>{if(e.key===KEY)again()});addEventListener('focus',again);addEventListener('pageshow',again);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});
-addEventListener('hashchange',receive);
+addEventListener('hashchange',()=>{if(view||location.hash.startsWith('#c='))location.reload()});
 
-const start=o=>{readLook();dress();read();if(!s.items.length&&s.active===null&&o&&o.items)load(o);$('plan').value=s.plan;done();receive();setInterval(tick,500)};
+const start=o=>{readLook();dress();if(view)document.documentElement.classList.add('view');else read();if(!s.items.length&&s.active===null&&o&&o.items)load(o);$('plan').value=s.plan;done();receive();setInterval(tick,500)};
 const h=window.claude?.hot;h?.snapshot?.(()=>s);
 if(h?.ready)h.ready(start);else start(h?.data);
 if('serviceWorker' in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
