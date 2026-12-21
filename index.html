@@ -51,7 +51,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 .row{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
 .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 20px}.five button{padding:6px;border:2px solid transparent;border-radius:14px;aspect-ratio:1}.five button[aria-pressed=true]{border-color:var(--ink)}
 #cores span{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--btn) 60%,var(--on) 60%)}
-#mala .top{position:sticky;top:-24px;margin:-24px -24px 0;padding:10px 24px 4px;background:var(--bg);z-index:1}.top h2{margin:0}.top p{margin:0}#inst p{margin:0 0 10px}#mala h3,#inst h3{font-size:16px;font-weight:600;color:var(--soft);margin:18px 0 2px}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:10px 0;line-height:1.35;font-size:17px;overflow-wrap:anywhere;cursor:pointer}.it input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--btn)}.it input:checked+span{color:var(--soft)}
+#inst p{margin:0 0 10px}#inst h3{font-size:16px;font-weight:600;color:var(--soft);margin:18px 0 2px}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:10px 0;line-height:1.35;font-size:17px;overflow-wrap:anywhere;cursor:pointer}.it input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--btn)}.it input:checked+span{color:var(--soft)}
 .bye{text-align:center;margin:36px 0 0;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -101,17 +101,13 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <p id="err" class="muted" role="alert"></p>
 <div class="row"><button class="link" type="submit">Guardar</button><button id="del" class="link" type="button">Apagar esta</button><button id="no" class="link" type="button">Voltar</button></div></form></dialog>
 <dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular. Os combinados com a equipe continuam aqui.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
-<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Perguntar a força no fim</span></label></div><div class="it"><label><input id="team-on" type="checkbox"><span>Combinados com a equipe</span></label></div><div class="row"><button id="bag" class="link" type="button">Mala da maternidade</button><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Marcar a força</span></label></div><div class="it"><label><input id="team-on" type="checkbox"><span>Combinados com a equipe</span></label></div><div class="row"><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
 <h3>Android, no Chrome</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
 <h3>Android, no Firefox</h3><p>Toque no menu ⋮ e escolha <b>Adicionar à tela inicial</b>.</p>
 <h3>iPhone, no Safari</h3><p>Toque em Compartilhar e escolha <b>Adicionar à Tela de Início</b>.</p>
 <p class="muted">Atenção no iPhone: o ícone guarda uma lista separada da do Safari. Para juntar contrações de dois celulares, use o Safari.</p>
 <button id="iv" class="link" type="button">Voltar</button></dialog>
-<dialog id="mala" aria-labelledby="mt"><div class="top"><button id="mv" class="link" type="button">Voltar</button><h2 id="mt">Mala da maternidade</h2>
-<p id="mn" class="muted" aria-live="polite"></p></div>
-<div id="ml"></div>
-<div class="row"><button id="mw" class="link" type="button">Voltar</button></div></dialog>
 
 <script src="qr.js"></script>
 <script>
@@ -139,28 +135,6 @@ $('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="co
 $('formas').innerHTML=Object.keys(FORMAS).map(f=>`<button type="button" data-k="forma" data-v="${f}" aria-label="${FORMAS[f][0]}">${svg(f)}</button>`).join('');
 $('set').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;look[b.dataset.k]=b.dataset.v;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress()};
 
-/* mala */
-const BAG='contracoes-mala',MALA=[
-  ['Documentos',['Documentos de vocês dois','Caderneta da Gestante','Exames e ultrassons','Cartão do SUS ou carteirinha do convênio','Plano de parto, com algumas cópias','Lista de remédios e alergias']],
-  ['Mãe',['Remédios de uso diário','Roupas largas ou camisolas com abertura na frente','Calcinhas confortáveis e absorventes pós-parto','Sutiã de amamentação e absorventes de seio','Chinelo e meias quentes','Toalha ou roupão','Escova de dentes, elástico de cabelo, protetor labial','Garrafa de água com canudo','Lanches leves','Travesseiro','Bolsa térmica, bola de massagem, playlist','Roupa para a volta para casa']],
-  ['Acompanhante',['Troca de roupa e agasalho','Camisa de botão, para o contato pele a pele','Lanches','Celular e carregador de cabo longo']],
-  ['Bebê',['Roupinhas, body e mijão','Touca e meias','Manta e fraldas de pano','Fraldas de recém-nascido','Bebê conforto instalado no carro']],
-  ['Casa',['Caminho e estacionamento da maternidade','Telefones da equipe e da família','Alguém para as crianças ou os bichos','Saco para roupa suja','Joias e objetos de valor em casa']]];
-let bag=[];
-const readBag=()=>{bag=MALA.flatMap(([g,l])=>l.map(t=>({g,t,ok:false})));try{const o=JSON.parse(localStorage.getItem(BAG));if(Array.isArray(o)){for(const x of bag)x.ok=o.some(y=>y?.t===x.t&&y.ok);bag.push(...o.filter(x=>x?.g==='Também'&&typeof x.t==='string'))}}catch{}};
-const saveBag=()=>{try{localStorage.setItem(BAG,JSON.stringify(bag))}catch{}};
-const countBag=()=>{$('mn').textContent=`${bag.filter(x=>x.ok).length} de ${bag.length}`};
-function drawBag(){
-  const f=document.createDocumentFragment();
-  for(const g of [...MALA.map(m=>m[0]),'Também']){const l=bag.filter(x=>x.g===g);if(!l.length)continue;
-    const h=document.createElement('h3');h.textContent=g;f.append(h);
-    for(const x of l){const d=document.createElement('div'),b=document.createElement('label'),c=document.createElement('input'),n=document.createElement('span');
-      d.className='it';c.type='checkbox';c.checked=x.ok;n.textContent=x.t;
-      c.onchange=()=>{x.ok=c.checked;saveBag();countBag()};
-      b.append(c,n);d.append(b);f.append(d)}}
-  $('ml').replaceChildren(f);countBag()}
-$('bag').onclick=()=>{$('set').close();readBag();drawBag();$('mala').showModal();$('mala').scrollTop=0};
-$('mv').onclick=$('mw').onclick=()=>$('mala').close();
 $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
 $('ask').onchange=()=>{look.forca=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
@@ -207,7 +181,7 @@ function draw(){
   for(let i=s.items.length-1;i>=0;i--){const x=s.items[i],p=s.items[i-1],tr=document.createElement('tr'),b=document.createElement('button');
     b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
     cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));tr.onclick=()=>open(x);f.append(tr)}
-  $('past').classList.toggle('nof',!look.forca&&!s.items.some(x=>x.f));
+  $('past').classList.toggle('nof',!look.forca);
   $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!(s.items.length||canShare&&s.plan);if($('other').open&&canShare)qr();tick()}
 
 /* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
@@ -257,7 +231,7 @@ $('go').onclick=()=>{hide();snap();if(s.active===null){s.active=Date.now();done(
   const x={a:s.active,b:Math.max(Date.now(),s.active+1000)};put(x);s.active=null;done();if(look.forca)askForce(key(x))};
 $('undo').onclick=()=>{load(JSON.parse(last));last=null;$('plan').value=s.plan;done()};
 function open(x){edit=x;const a=x?x.a:Date.now()-6e4,d=new Date(a-new Date(a).getTimezoneOffset()*6e4);
-  $('dt').textContent=x?'Corrigir':'Acrescentar';$('when').value=d.toISOString().slice(0,19);$('secs').value=x?sec(x)[1]:60;pickEdit(x?.f||0);$('del').hidden=!x;$('err').textContent='';$('dlg').showModal()}
+  $('dt').textContent=x?'Corrigir':'Acrescentar';$('when').value=d.toISOString().slice(0,19);$('secs').value=x?sec(x)[1]:60;pickEdit(x?.f||0);$('del').hidden=!x;$('fl').hidden=$('fe').hidden=!look.forca;$('err').textContent='';$('dlg').showModal()}
 $('add').onclick=()=>open(null);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>{e.preventDefault();const a=new Date($('when').value).getTime(),n=Math.round(+$('secs').value);
   if(!Number.isFinite(a)||!(n>0)||a+n*1000>Date.now()+1000){$('err').textContent='Horário no futuro. Pode conferir?';return}

@@ -25,11 +25,7 @@ Em um celular, abra **Compartilhar** lá embaixo. Aponte a câmera do outro celu
 
 ## Opções
 
-Na engrenagem dá para ligar **Perguntar a força no fim** e **Combinados com a equipe** (hora de ligar, maternidade, telefones). Os dois começam desligados.
-
-## Mala da maternidade
-
-Toque na engrenagem e depois em **Mala da maternidade**. É uma lista para marcar, separada em cada celular, que não vai no QR code.
+Na engrenagem dá para ligar **Marcar a força** (coluna na tabela e pergunta no fim de cada contração) e **Combinados com a equipe** (hora de ligar, maternidade, telefones). Os dois começam desligados.
 
 ## Dados
 
