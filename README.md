@@ -20,11 +20,14 @@ Lá embaixo, em **Compartilhar**:
 - **Enviar resumo** manda um texto com as últimas contrações e o link da tabela, bom para o WhatsApp.
 - **Enviar link** ou **Mostrar QR code** mandam a tabela como está agora. Quem abrir só vê, sem poder marcar nem mudar nada. Para ver as novidades, mande de novo.
 
-Quem tiver o link, ou uma foto do QR code, vê as contrações e, se estiverem ligados, os combinados com a equipe.
+Quem tiver o link, ou uma foto do QR code, vê as contrações e o nome da mãe.
 
 ## Opções
 
-Na engrenagem dá para ligar **Anotar a intensidade** (coluna na tabela e pergunta no fim de cada contração) e **Combinados com a equipe** (hora de ligar, maternidade, telefones). Os dois começam desligados.
+Na engrenagem:
+
+- **Anotar a intensidade**: coluna na tabela e pergunta no fim de cada contração. Começa desligado.
+- **Link e QR code só para ver**: quem abre vê a tabela, com filtro de 1 hora, 6 horas ou 1 dia, sem poder mexer. Começa ligado. Desligado, o link junta as contrações dos dois celulares, sem repetir.
 
 ## Dados
 
