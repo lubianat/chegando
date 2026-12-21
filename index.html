@@ -40,7 +40,7 @@ button{cursor:pointer;min-height:44px;border:0;background:none;padding:6px 0;tex
 #say,#sum{text-align:center}#sum{font-size:15px;color:var(--soft)}#say{min-height:30px}#undo{display:block;margin:0 auto 10px;font-size:16px}
 .more{margin-top:26px;border-top:1px solid var(--line)}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0}details[open]{padding-bottom:16px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;padding:6px 0}td{text-align:right;padding:0;border-top:1px solid var(--line);height:44px}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td button{width:100%;font-variant-numeric:tabular-nums}tbody tr{cursor:pointer}.when{display:inline-block;line-height:1.25;padding:6px 0;text-align:left}.when small{display:block;font-size:13px;color:var(--soft)}
-.small{font-size:16px}#share{display:block;margin:0 auto 10px;border:1px solid var(--btn);border-radius:22px;padding:6px 22px;color:var(--btn);font-weight:600;font-size:16px}#msg{text-align:center;margin:0}
+.small{font-size:16px}#share,#toqr{margin:0;border:1px solid var(--btn);border-radius:22px;padding:6px 22px;color:var(--btn);font-weight:600;font-size:16px}#msg{text-align:center;margin:0}
 .bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px;vertical-align:middle}.bars i{width:5px;border-radius:2px;background:var(--line)}.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:11px}.bars i:nth-child(3){height:16px}.bars i.y{background:var(--btn)}
 th,td{white-space:nowrap}.nof th:last-child,.nof td:last-child{display:none}
 #now{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 32px));margin-top:4px;padding:16px 14px 8px;background:var(--bg);border:1px solid var(--soft);border-radius:20px;box-shadow:0 10px 32px #0004;text-align:center;outline:0}#now::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--bg);border:solid var(--soft);border-width:1px 0 0 1px;transform:rotate(45deg)}#now p{margin:0 0 10px;font-weight:600}#now .link{font-size:16px}
@@ -58,7 +58,6 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 </head>
 <body>
 <main>
-<h1>Contador de contrações</h1>
 <button id="gear" type="button" aria-label="Configurações"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg></button>
 <button id="go" type="button"><span id="art" aria-hidden="true"></span><span id="txt"><span id="word">Início</span><span id="clock" hidden>0:00</span></span></button>
 <div id="now" role="dialog" aria-labelledby="nt" tabindex="-1" hidden><p id="nt">Qual a força?</p><div id="np" class="pick"></div><button id="nx" class="link" type="button">Pular</button></div>
@@ -68,7 +67,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <p id="sum" hidden></p>
 
 <section id="past" hidden>
-<button id="share" type="button">Compartilhar</button>
+<div class="pick"><button id="share" type="button">Mensagem para o zap</button><button id="toqr" type="button">Link ou QR code</button></div>
 <p id="msg" class="muted" aria-live="polite"></p>
 <table><thead><tr><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Freq.</th><th scope="col">Duração</th><th scope="col">Força</th></tr></thead><tbody id="list"></tbody></table>
 <div class="row small"><button id="add" class="link" type="button">Acrescentar</button><button id="clear" class="link" type="button">Apagar tudo</button></div>
@@ -80,7 +79,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <button id="link" class="link" type="button">Copiar link</button>
 <p id="lmsg" class="muted" aria-live="polite"></p>
 </details>
-<details><summary>Combinados com a equipe</summary>
+<details id="team" hidden><summary>Combinados com a equipe</summary>
 <label for="plan">Hora de ligar, maternidade, telefones</label>
 <textarea id="plan" rows="6" maxlength="600"></textarea>
 <p class="muted" style="margin:10px 0 0">Vale anotar em outro lugar também.</p>
@@ -96,7 +95,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <p id="err" class="muted" role="alert"></p>
 <div class="row"><button class="link" type="submit">Guardar</button><button id="del" class="link" type="button">Apagar esta</button><button id="no" class="link" type="button">Voltar</button></div></form></dialog>
 <dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular. Os combinados com a equipe continuam aqui.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
-<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Perguntar a força no fim</span></label></div><div class="row"><button id="bag" class="link" type="button">Mala da maternidade</button><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Perguntar a força no fim</span></label></div><div class="it"><label><input id="team-on" type="checkbox"><span>Combinados com a equipe</span></label></div><div class="row"><button id="bag" class="link" type="button">Mala da maternidade</button><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
 <dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
 <h3>Android, no Chrome</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
 <h3>Android, no Firefox</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b>.</p>
@@ -124,10 +123,10 @@ const FORMAS={
   estrela:['Estrela',`<path stroke-width="18" d="M${star}Z"/>`],
   bebe:['Bebê','<circle cx="16" cy="112" r="15"/><circle cx="184" cy="112" r="15"/><circle cx="100" cy="112" r="84"/><path fill="none" stroke-width="7" d="M100 32c-16-8-14-27 1-27 12 0 14 16 3 16"/><path class="face" d="M56 72q9 8 18 0M126 72q9 8 18 0M86 168q14 11 28 0"/>']};
 const svg=f=>`<svg class="shape" viewBox="0 0 200 200" aria-hidden="true">${FORMAS[f][1]}</svg>`;
-let look={cor:'rosa',forma:'circulo',forca:true};
-const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.forca=o.forca!==false}catch{}};
+let look={cor:'rosa',forma:'circulo',forca:false,plano:false};
+const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.forca=o.forca===true;look.plano=o.plano===true}catch{}};
 function dress(){
-  $('ask').checked=look.forca;
+  $('ask').checked=look.forca;$('team-on').checked=look.plano;$('team').hidden=!look.plano;
   document.documentElement.dataset.cor=look.cor;$('go').dataset.forma=look.forma;$('art').innerHTML=svg(look.forma);
   for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)}
 $('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="cor" data-v="${c}" aria-label="${CORES[c]}"><span data-cor="${c}"></span></button>`).join('');
@@ -159,6 +158,8 @@ $('mv').onclick=$('mw').onclick=()=>$('mala').close();
 $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
 $('ask').onchange=()=>{look.forca=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
+$('team-on').onchange=()=>{look.plano=$('team-on').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress()};
+$('toqr').hidden=!canShare;$('toqr').onclick=()=>{$('other').open=true;$('other').scrollIntoView({behavior:'smooth'})};
 $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
 
 /* dados */
