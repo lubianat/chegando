@@ -25,7 +25,7 @@ Em um celular, abra **Compartilhar** lá embaixo. Aponte a câmera do outro celu
 
 ## Opções
 
-Na engrenagem dá para ligar **Marcar a força** (coluna na tabela e pergunta no fim de cada contração) e **Combinados com a equipe** (hora de ligar, maternidade, telefones). Os dois começam desligados.
+Na engrenagem dá para ligar **Anotar a intensidade** (coluna na tabela e pergunta no fim de cada contração) e **Combinados com a equipe** (hora de ligar, maternidade, telefones). Os dois começam desligados.
 
 ## Dados
 
