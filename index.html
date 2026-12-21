@@ -2,7 +2,21 @@
 <html lang="pt-BR" data-cor="rosa">
 <head>
 <meta charset="utf-8">
-<title>Contador de contrações</title>
+<title>Contador de contrações: simples, grátis e sem conta</title>
+<meta name="description" content="Marque o início e o fim de cada contração com um toque. Veja frequência e duração, e mande o resumo para a equipe pelo WhatsApp. Grátis, em português, sem conta e sem anúncios.">
+<link rel="canonical" href="https://tiago.bio.br/chegando/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Contador de contrações">
+<meta property="og:url" content="https://tiago.bio.br/chegando/">
+<meta property="og:title" content="Contador de contrações">
+<meta property="og:description" content="Um toque no início, outro no fim. Frequência, duração e resumo para a equipe. Grátis, sem conta e sem anúncios.">
+<meta property="og:image" content="https://tiago.bio.br/chegando/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Botão redondo escrito Início e o título Contador de contrações">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Contador de contrações","url":"https://tiago.bio.br/chegando/","description":"Marque o início e o fim de cada contração com um toque. Veja frequência e duração, e mande o resumo para a equipe pelo WhatsApp. Grátis, em português, sem conta e sem anúncios.","inLanguage":"pt-BR","applicationCategory":"HealthApplication","operatingSystem":"Android, iOS, navegador","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
 <meta name="claude:search" content="Contador de contrações simples, em português. Um botão marca o início e o fim de cada contração, com uma tabela de início, fim, frequência, duração e força, médias da última hora, cinco jogos de cores e quatro formas de botão. Contraction timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -81,7 +95,7 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:m
 <div id="qrbox">
 <h3>Link</h3>
 <p>Mande o estado atual para outro celular. As contrações dos dois se juntam, sem repetir.</p>
-<button id="link" type="button">Copiar link</button>
+<button id="link" type="button">Enviar link</button>
 <p id="lmsg" class="muted" aria-live="polite"></p>
 <details id="qrd"><summary>Mostrar QR code</summary>
 <div id="qr"></div>
@@ -215,7 +229,7 @@ function qr(){
   $('qr').innerHTML=`<svg viewBox="-1 -1 ${m+2} ${m+2}" fill="currentColor" role="img" aria-label="QR code">${e}<path d="${d}"/></svg>`;
   $('qrsay').textContent=n<s.items.length?`Aponte a câmera do outro celular para o código. Vão só as últimas ${n} contrações.`:'Aponte a câmera do outro celular para o código.'}
 $('qrd').ontoggle=()=>{if($('qrd').open&&canShare){last=null;qr();tick()}};
-$('link').onclick=async()=>{try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
+$('link').onclick=async()=>{$('lmsg').textContent='';if(navigator.share)try{await navigator.share({url:url().u});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
 function receive(){
   if(!location.hash.startsWith('#c='))return;
   const h=location.hash.slice(3);history.replaceState(null,'',location.pathname);let d;

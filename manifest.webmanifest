@@ -3,6 +3,7 @@
   "name": "Contador de contrações",
   "short_name": "Contrações",
   "lang": "pt-BR",
+  "description": "Marque o início e o fim de cada contração com um toque.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
