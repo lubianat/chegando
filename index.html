@@ -143,10 +143,10 @@ const FORMAS={
   estrela:['Estrela',`<path stroke-width="18" d="M${star}Z"/>`],
   bebe:['Bebê','<circle cx="16" cy="112" r="15"/><circle cx="184" cy="112" r="15"/><circle cx="100" cy="112" r="84"/><path fill="none" stroke-width="7" d="M100 32c-16-8-14-27 1-27 12 0 14 16 3 16"/><path class="face" d="M56 72q9 8 18 0M126 72q9 8 18 0M86 168q14 11 28 0"/>']};
 const svg=f=>`<svg class="shape" viewBox="0 0 200 200" aria-hidden="true">${FORMAS[f][1]}</svg>`;
-let look={cor:'rosa',forma:'circulo',forca:false,plano:false};
-const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.forca=o.forca===true;look.plano=o.plano===true}catch{}};
+let look={cor:'rosa',forma:'circulo',intensidade:false,plano:false};
+const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.intensidade=o.intensidade===true;look.plano=o.plano===true}catch{}};
 function dress(){
-  $('ask').checked=look.forca;$('team-on').checked=look.plano;$('team').hidden=!look.plano;
+  $('ask').checked=look.intensidade;$('team-on').checked=look.plano;$('team').hidden=!look.plano;
   document.documentElement.dataset.cor=look.cor;$('go').dataset.forma=look.forma;$('art').innerHTML=svg(look.forma);
   for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)}
 $('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="cor" data-v="${c}" aria-label="${CORES[c]}"><span data-cor="${c}"></span></button>`).join('');
@@ -155,7 +155,7 @@ $('set').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;look[b.da
 
 $('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
 $('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
-$('ask').onchange=()=>{look.forca=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
+$('ask').onchange=()=>{look.intensidade=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
 $('team-on').onchange=()=>{look.plano=$('team-on').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress()};
 $('qrbox').hidden=!canShare;
 $('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
@@ -199,7 +199,7 @@ function draw(){
   for(let i=s.items.length-1;i>=0;i--){const x=s.items[i],p=s.items[i-1],tr=document.createElement('tr'),b=document.createElement('button');
     b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
     cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));tr.onclick=()=>open(x);f.append(tr)}
-  $('past').classList.toggle('nof',!look.forca);
+  $('past').classList.toggle('nof',!look.intensidade);
   $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!(s.items.length||canShare&&s.plan);if($('qrd').open&&canShare)qr();tick()}
 
 /* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
@@ -251,10 +251,10 @@ $('nx').onclick=hide;
 document.addEventListener('pointerdown',e=>{if(!$('now').contains(e.target))hide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 $('go').onclick=()=>{hide();snap();if(s.active===null){s.active=Date.now();done();return}
-  const x={a:s.active,b:Math.max(Date.now(),s.active+1000)};put(x);s.active=null;done();if(look.forca)askForce(key(x))};
+  const x={a:s.active,b:Math.max(Date.now(),s.active+1000)};put(x);s.active=null;done();if(look.intensidade)askForce(key(x))};
 $('undo').onclick=()=>{load(JSON.parse(last));last=null;$('plan').value=s.plan;done()};
 function open(x){edit=x;const a=x?x.a:Date.now()-6e4,d=new Date(a-new Date(a).getTimezoneOffset()*6e4);
-  $('dt').textContent=x?'Corrigir':'Acrescentar';$('when').value=d.toISOString().slice(0,19);$('secs').value=x?sec(x)[1]:60;pickEdit(x?.f||0);$('del').hidden=!x;$('fl').hidden=$('fe').hidden=!look.forca;$('err').textContent='';$('dlg').showModal()}
+  $('dt').textContent=x?'Corrigir':'Acrescentar';$('when').value=d.toISOString().slice(0,19);$('secs').value=x?sec(x)[1]:60;pickEdit(x?.f||0);$('del').hidden=!x;$('fl').hidden=$('fe').hidden=!look.intensidade;$('err').textContent='';$('dlg').showModal()}
 $('add').onclick=()=>open(null);$('no').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>{e.preventDefault();const a=new Date($('when').value).getTime(),n=Math.round(+$('secs').value);
   if(!Number.isFinite(a)||!(n>0)||a+n*1000>Date.now()+1000){$('err').textContent='Horário no futuro. Pode conferir?';return}
