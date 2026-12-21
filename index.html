@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-cor="rosa">
+<head>
+<meta charset="utf-8">
+<title>Contador de contrações</title>
+<meta name="claude:search" content="Contador de contrações simples, em português. Um botão marca o início e o fim de cada contração, com uma tabela de início, fim, frequência, duração e força, médias da última hora, cinco jogos de cores e quatro formas de botão. Contraction timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fffafb">
+<meta name="apple-mobile-web-app-title" content="Contrações">
+<!-- Licença MIT. Sem garantias. Não é um dispositivo médico. -->
+<style>
+:root{color-scheme:light;--btnink:#fff}
+[data-cor=rosa]{--bg:#fffafb;--ink:#3a0f20;--soft:#6b3a4c;--line:#ecd5dc;--btn:#8a1f47;--on:#a13a12}
+[data-cor=mar]{--bg:#f8fcfe;--ink:#0c2a38;--soft:#35566a;--line:#cfe0e8;--btn:#0b4f6c;--on:#2b4a9b}
+[data-cor=mata]{--bg:#f9fcf8;--ink:#14301c;--soft:#3e5c45;--line:#d3e2d3;--btn:#22592f;--on:#6b5200}
+[data-cor=sol]{--bg:#fffdf5;--ink:#3b2800;--soft:#654b14;--line:#eadfbe;--btn:#7a4a00;--on:#9c3412}
+[data-cor=lilas]{--bg:#fcfaff;--ink:#271640;--soft:#56437a;--line:#ded4ec;--btn:#54308a;--on:#8a1f6a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:14px 22px 48px;position:relative}
+h1{font-size:18px;font-weight:600;margin:0;padding:8px 30px;text-align:center}h2{font-size:20px;font-weight:600;margin:0 0 6px}p{margin:0 0 12px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;padding:6px 0;text-align:left}
+.link{text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--on);outline-offset:4px;border-radius:6px}
+.muted{color:var(--soft);font-size:16px}
+#gear{position:absolute;top:8px;right:8px;width:44px;display:grid;place-content:center;color:var(--soft)}
+#go{display:block;position:relative;width:150px;aspect-ratio:1;margin:12px auto 10px;padding:0;color:var(--btnink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.shape{display:block;width:100%;height:100%;fill:var(--btn);stroke:var(--btn);stroke-width:0;stroke-linejoin:round;stroke-linecap:round;transition:fill 1s,stroke 1s}
+#go.on .shape{fill:var(--on);stroke:var(--on)}
+.face{fill:none;stroke:var(--btnink);stroke-width:4}
+#txt{position:absolute;inset:0;display:grid;place-content:center;gap:2px;text-align:center}
+#go[data-forma=coracao] #txt{bottom:10%}#go[data-forma=estrela] #txt{top:8%}#go[data-forma=bebe] #txt{top:18%}
+#word{font-size:21px;line-height:1.2;font-weight:600}#clock{font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+#say,#sum{text-align:center}#sum{font-size:15px;color:var(--soft)}#say{min-height:30px}#undo{display:block;margin:0 auto 10px;font-size:16px}
+.more{margin-top:26px;border-top:1px solid var(--line)}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0}details[open]{padding-bottom:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;padding:6px 0}td{text-align:right;padding:0;border-top:1px solid var(--line);height:44px}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td button{width:100%;font-variant-numeric:tabular-nums}tbody tr{cursor:pointer}.when{display:inline-block;line-height:1.25;padding:6px 0;text-align:left}.when small{display:block;font-size:13px;color:var(--soft)}
+.small{font-size:16px}#share{display:block;margin:0 auto 10px;border:1px solid var(--btn);border-radius:22px;padding:6px 22px;color:var(--btn);font-weight:600;font-size:16px}#msg{text-align:center;margin:0}
+.bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px;vertical-align:middle}.bars i{width:5px;border-radius:2px;background:var(--line)}.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:11px}.bars i:nth-child(3){height:16px}.bars i.y{background:var(--btn)}
+th,td{white-space:nowrap}.nof th:last-child,.nof td:last-child{display:none}
+#now{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:min(300px,calc(100% - 32px));margin-top:4px;padding:16px 14px 8px;background:var(--bg);border:1px solid var(--soft);border-radius:20px;box-shadow:0 10px 32px #0004;text-align:center;outline:0}#now::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--bg);border:solid var(--soft);border-width:1px 0 0 1px;transform:rotate(45deg)}#now p{margin:0 0 10px;font-weight:600}#now .link{font-size:16px}
+.pick{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;font-size:16px}.pick button{border:1px solid var(--soft);border-radius:22px;padding:6px 14px;text-align:center}.pick button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+label{display:block;margin:14px 0 6px}textarea,input{width:100%;padding:12px;border:1px solid var(--soft);border-radius:12px;background:transparent}
+#qr{background:#fff;border-radius:14px;padding:16px;max-width:360px;margin:0 auto 12px}#qr svg{display:block;width:100%;height:auto}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(92vw,400px);padding:24px}dialog::backdrop{background:#0007}
+.row{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 20px}.five button{padding:6px;border:2px solid transparent;border-radius:14px;aspect-ratio:1}.five button[aria-pressed=true]{border-color:var(--ink)}
+#cores span{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--btn) 60%,var(--on) 60%)}
+#mala .top{position:sticky;top:-24px;margin:-24px -24px 0;padding:10px 24px 4px;background:var(--bg);z-index:1}.top h2{margin:0}.top p{margin:0}#inst p{margin:0 0 10px}#mala h3,#inst h3{font-size:16px;font-weight:600;color:var(--soft);margin:18px 0 2px}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:12px;align-items:center;margin:0;padding:10px 0;line-height:1.35;font-size:17px;overflow-wrap:anywhere;cursor:pointer}.it input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--btn)}.it input:checked+span{color:var(--soft)}
+.bye{text-align:center;margin:36px 0 0;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Contador de contrações</h1>
+<button id="gear" type="button" aria-label="Configurações"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg></button>
+<button id="go" type="button"><span id="art" aria-hidden="true"></span><span id="txt"><span id="word">Início</span><span id="clock" hidden>0:00</span></span></button>
+<div id="now" role="dialog" aria-labelledby="nt" tabindex="-1" hidden><p id="nt">Qual a força?</p><div id="np" class="pick"></div><button id="nx" class="link" type="button">Pular</button></div>
+<p id="say" aria-live="polite"></p>
+<button id="undo" class="link" type="button" hidden>Desfazer</button>
+<p id="warn" class="muted" hidden>Este navegador não guarda as anotações. Melhor anotar também no papel.</p>
+<p id="sum" hidden></p>
+
+<section id="past" hidden>
+<button id="share" type="button">Compartilhar</button>
+<p id="msg" class="muted" aria-live="polite"></p>
+<table><thead><tr><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Freq.</th><th scope="col">Duração</th><th scope="col">Força</th></tr></thead><tbody id="list"></tbody></table>
+<div class="row small"><button id="add" class="link" type="button">Acrescentar</button><button id="clear" class="link" type="button">Apagar tudo</button></div>
+</section>
+<div class="more">
+<details id="other" hidden><summary>QR code</summary>
+<div id="qr"></div>
+<p id="qrsay">Leia com a câmera do outro celular.</p>
+<button id="link" class="link" type="button">Copiar link</button>
+<p id="lmsg" class="muted" aria-live="polite"></p>
+</details>
+<details><summary>Combinados com a equipe</summary>
+<label for="plan">Hora de ligar, maternidade, telefones</label>
+<textarea id="plan" rows="6" maxlength="600"></textarea>
+<p class="muted" style="margin:10px 0 0">Vale anotar em outro lugar também.</p>
+</details>
+</div>
+<p class="bye">boa hora!</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form"><h2 id="dt">Corrigir</h2>
+<label for="when">Início</label><input id="when" type="datetime-local" step="1" required>
+<label for="secs">Duração em segundos</label><input id="secs" type="number" inputmode="numeric" min="1" max="3600" required>
+<label id="fl">Força</label><div id="fe" class="pick" role="group" aria-labelledby="fl" style="justify-content:flex-start"></div>
+<p id="err" class="muted" role="alert"></p>
+<div class="row"><button class="link" type="submit">Guardar</button><button id="del" class="link" type="button">Apagar esta</button><button id="no" class="link" type="button">Voltar</button></div></form></dialog>
+<dialog id="sure"><h2>Apagar todas as contrações?</h2><p>Só neste celular. Os combinados com a equipe continuam aqui.</p><div class="row"><button id="yes" class="link" type="button">Apagar</button><button id="keep" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="set" aria-label="Configurações"><h2>Cores</h2><div id="cores" class="five"></div><h2>Botão</h2><div id="formas" class="five"></div><div class="it"><label><input id="ask" type="checkbox"><span>Perguntar a força no fim</span></label></div><div class="row"><button id="bag" class="link" type="button">Mala da maternidade</button><button id="how" class="link" type="button" hidden>Instalar no celular</button><button id="ok" class="link" type="button">Voltar</button></div></dialog>
+<dialog id="inst" aria-labelledby="it"><h2 id="it">Instalar no celular</h2>
+<h3>Android, no Chrome</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
+<h3>Android, no Firefox</h3><p>Menu ⋮, <b>Adicionar à tela inicial</b>.</p>
+<h3>iPhone, no Safari</h3><p>Compartilhar, <b>Adicionar à Tela de Início</b>.</p>
+<p class="muted">No iPhone, o ícone tem uma lista própria, separada do navegador. O QR code abre no navegador.</p>
+<button id="iv" class="link" type="button">Voltar</button></dialog>
+<dialog id="mala" aria-labelledby="mt"><div class="top"><button id="mv" class="link" type="button">Voltar</button><h2 id="mt">Mala da maternidade</h2>
+<p id="mn" class="muted" aria-live="polite"></p></div>
+<div id="ml"></div>
+<div class="row"><button id="mw" class="link" type="button">Voltar</button></div></dialog>
+
+<script src="qr.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='contracoes-v1',LOOK='contracoes-jeito',H=36e5;
+let s={items:[],gone:[],active:null,plan:'',planAt:0},last=null,edit=null;
+
+const canShare=/^https?:$/.test(location.protocol)&&self===top&&typeof qrcode==='function';
+/* aparência */
+const CORES={rosa:'Rosa',mar:'Mar',mata:'Mata',sol:'Sol',lilas:'Lilás'};
+const star=[...Array(10)].map((_,i)=>{const r=i%2?55:90,t=-Math.PI/2+i*Math.PI/5;return(100+r*Math.cos(t)).toFixed(1)+' '+(107+r*Math.sin(t)).toFixed(1)}).join('L');
+const FORMAS={
+  circulo:['Círculo','<circle cx="100" cy="100" r="98"/>'],
+  coracao:['Coração','<path d="M100 190C44 146 4 112 4 64 4 32 28 12 55 12c20 0 36 10 45 28 9-18 25-28 45-28 27 0 51 20 51 52 0 48-40 82-96 126Z"/>'],
+  estrela:['Estrela',`<path stroke-width="18" d="M${star}Z"/>`],
+  bebe:['Bebê','<circle cx="16" cy="112" r="15"/><circle cx="184" cy="112" r="15"/><circle cx="100" cy="112" r="84"/><path fill="none" stroke-width="7" d="M100 32c-16-8-14-27 1-27 12 0 14 16 3 16"/><path class="face" d="M56 72q9 8 18 0M126 72q9 8 18 0M86 168q14 11 28 0"/>']};
+const svg=f=>`<svg class="shape" viewBox="0 0 200 200" aria-hidden="true">${FORMAS[f][1]}</svg>`;
+let look={cor:'rosa',forma:'circulo',forca:true};
+const readLook=()=>{try{const o=JSON.parse(localStorage.getItem(LOOK))||{};if(Object.hasOwn(CORES,o.cor))look.cor=o.cor;if(Object.hasOwn(FORMAS,o.forma))look.forma=o.forma;look.forca=o.forca!==false}catch{}};
+function dress(){
+  $('ask').checked=look.forca;
+  document.documentElement.dataset.cor=look.cor;$('go').dataset.forma=look.forma;$('art').innerHTML=svg(look.forma);
+  for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',look[b.dataset.k]===b.dataset.v)}
+$('cores').innerHTML=Object.keys(CORES).map(c=>`<button type="button" data-k="cor" data-v="${c}" aria-label="${CORES[c]}"><span data-cor="${c}"></span></button>`).join('');
+$('formas').innerHTML=Object.keys(FORMAS).map(f=>`<button type="button" data-k="forma" data-v="${f}" aria-label="${FORMAS[f][0]}">${svg(f)}</button>`).join('');
+$('set').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;look[b.dataset.k]=b.dataset.v;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}dress()};
+
+/* mala */
+const BAG='contracoes-mala',MALA=[
+  ['Documentos',['Documentos de vocês dois','Caderneta da Gestante','Exames e ultrassons','Cartão do SUS ou carteirinha do convênio','Plano de parto, com algumas cópias','Lista de remédios e alergias']],
+  ['Mãe',['Remédios de uso diário','Roupas largas ou camisolas com abertura na frente','Calcinhas confortáveis e absorventes pós-parto','Sutiã de amamentação e absorventes de seio','Chinelo e meias quentes','Toalha ou roupão','Escova de dentes, elástico de cabelo, protetor labial','Garrafa de água com canudo','Lanches leves','Travesseiro','Bolsa térmica, bola de massagem, playlist','Roupa para a volta para casa']],
+  ['Acompanhante',['Troca de roupa e agasalho','Camisa de botão, para o contato pele a pele','Lanches','Celular e carregador de cabo longo']],
+  ['Bebê',['Roupinhas, body e mijão','Touca e meias','Manta e fraldas de pano','Fraldas de recém-nascido','Bebê conforto instalado no carro']],
+  ['Casa',['Caminho e estacionamento da maternidade','Telefones da equipe e da família','Alguém para as crianças ou os bichos','Saco para roupa suja','Joias e objetos de valor em casa']]];
+let bag=[];
+const readBag=()=>{bag=MALA.flatMap(([g,l])=>l.map(t=>({g,t,ok:false})));try{const o=JSON.parse(localStorage.getItem(BAG));if(Array.isArray(o)){for(const x of bag)x.ok=o.some(y=>y?.t===x.t&&y.ok);bag.push(...o.filter(x=>x?.g==='Também'&&typeof x.t==='string'))}}catch{}};
+const saveBag=()=>{try{localStorage.setItem(BAG,JSON.stringify(bag))}catch{}};
+const countBag=()=>{$('mn').textContent=`${bag.filter(x=>x.ok).length} de ${bag.length}`};
+function drawBag(){
+  const f=document.createDocumentFragment();
+  for(const g of [...MALA.map(m=>m[0]),'Também']){const l=bag.filter(x=>x.g===g);if(!l.length)continue;
+    const h=document.createElement('h3');h.textContent=g;f.append(h);
+    for(const x of l){const d=document.createElement('div'),b=document.createElement('label'),c=document.createElement('input'),n=document.createElement('span');
+      d.className='it';c.type='checkbox';c.checked=x.ok;n.textContent=x.t;
+      c.onchange=()=>{x.ok=c.checked;saveBag();countBag()};
+      b.append(c,n);d.append(b);f.append(d)}}
+  $('ml').replaceChildren(f);countBag()}
+$('bag').onclick=()=>{$('set').close();readBag();drawBag();$('mala').showModal();$('mala').scrollTop=0};
+$('mv').onclick=$('mw').onclick=()=>$('mala').close();
+$('how').hidden=!canShare||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
+$('how').onclick=()=>{$('set').close();$('inst').showModal()};$('iv').onclick=()=>$('inst').close();
+$('ask').onchange=()=>{look.forca=$('ask').checked;try{localStorage.setItem(LOOK,JSON.stringify(look))}catch{}draw()};
+$('gear').onclick=()=>$('set').showModal();$('ok').onclick=()=>$('set').close();
+
+/* dados */
+const load=o=>{if(o&&Array.isArray(o.items))s={items:o.items.filter(x=>x&&Number.isFinite(x.a)&&Number.isFinite(x.b)).map(x=>[1,2,3].includes(x.f)?{a:x.a,b:x.b,f:x.f}:{a:x.a,b:x.b}),gone:Array.isArray(o.gone)?o.gone.filter(k=>/^\d+-\d+$/.test(k)):[],active:Number.isFinite(o.active)?o.active:null,plan:[o.plan,o.tel].filter(Boolean).join('\n'),planAt:Number(o.planAt)||0}};
+const read=()=>{try{const v=localStorage.getItem(KEY);if(v)load(JSON.parse(v))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch{$('warn').hidden=false}};
+const sec=x=>[Math.floor(x.a/1000),Math.max(1,Math.round((x.b-x.a)/1000))],key=x=>sec(x).join('-');
+const snap=()=>{last=JSON.stringify(s)};
+const done=()=>{save();draw()};
+const drop=x=>{const k=key(x);s.items=s.items.filter(y=>key(y)!==k);if(!s.gone.includes(k))s.gone.push(k)};
+const put=x=>{s.gone=s.gone.filter(k=>k!==key(x));s.items.push(x)};
+
+/* força */
+const FORCA=['','leve','média','forte'];
+const pick=(box,f,on)=>{box.replaceChildren(...[1,2,3].map(n=>{const b=document.createElement('button');b.type='button';b.textContent=FORCA[n];b.setAttribute('aria-pressed',f===n);b.onclick=()=>on(f===n?0:n);return b}))};
+const bars=f=>{const w=document.createElement('span');w.className='bars';w.setAttribute('role','img');w.setAttribute('aria-label',f?FORCA[f]:'sem força marcada');for(let n=1;n<4;n++){const i=document.createElement('i');if(n<=f)i.className='y';w.append(i)}return w};
+let fe=0;const pickEdit=n=>{fe=n;pick($('fe'),fe,pickEdit)};
+
+/* texto */
+const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600);return h?h+'h'+String(Math.floor(t/60)%60).padStart(2,'0'):Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const when=t=>{const w=document.createElement('span'),d=document.createElement('small');w.className='when';d.textContent=date(t);w.append(d,hms(t));return w};
+const hms=t=>new Date(t).toLocaleTimeString('pt-BR');
+const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const day=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function stats(){const now=Date.now(),r=s.items.filter(x=>x.a>now-H&&x.a<=now),g=r.slice(1).map((x,i)=>x.a-r[i].a);
+  if(!r.length)return'';
+  return`Última hora: ${r.length} · freq. média ${g.length?mmss(avg(g)):'–'} · duração média ${mmss(avg(r.map(x=>x.b-x.a)))}`}
+function tick(){
+  const on=s.active!==null,el=Date.now()-s.active;
+  $('go').classList.toggle('on',on);$('word').textContent=on?'Fim':'Início';$('clock').hidden=!on;if(on)$('clock').textContent=mmss(el);
+  const t=on?(el>18e4?'Toque no fim. O tempo pode ser corrigido na lista.':'Toque de novo no fim.'):'Toque no início de cada contração.';
+  if($('say').textContent!==t)$('say').textContent=t;
+  const q=stats();if($('sum').textContent!==q)$('sum').textContent=q;$('sum').hidden=!q;$('undo').hidden=!last}
+function draw(){
+  s.items.sort((x,y)=>x.a-y.a);const f=document.createDocumentFragment();
+  const cell=(tr,v)=>{const c=document.createElement('td');c.append(v);tr.append(c);return c};
+  for(let i=s.items.length-1;i>=0;i--){const x=s.items[i],p=s.items[i-1],tr=document.createElement('tr'),b=document.createElement('button');
+    b.type='button';b.append(when(x.a));b.setAttribute('aria-label',`Corrigir a contração de ${date(x.a)}, ${hms(x.a)}`);
+    cell(tr,b);cell(tr,when(x.b));cell(tr,p?mmss(x.a-p.a):'–');cell(tr,mmss(x.b-x.a));cell(tr,bars(x.f||0));tr.onclick=()=>open(x);f.append(tr)}
+  $('past').classList.toggle('nof',!look.forca&&!s.items.some(x=>x.f));
+  $('list').replaceChildren(f);$('past').hidden=!s.items.length;$('other').hidden=!canShare||!(s.items.length||s.plan);if($('other').open)qr();tick()}
+
+/* QR code: os dados vão depois do #, que o navegador não envia ao servidor */
+const MAX=1200;
+function pack(items,gone,plan){
+  const o=[2],v=n=>{while(n>127){o.push(n%128|128);n=Math.floor(n/128)}o.push(n)},text=new TextEncoder().encode(plan);
+  for(const g of [items.map(x=>{const [a,d]=sec(x);return[a,d*4+(x.f||0)]}),gone.map(k=>k.split('-').map(Number)).sort((x,y)=>x[0]-y[0])]){v(g.length);let p=0;for(const [a,d] of g){v(a-p);v(d);p=a}}
+  v(plan?Math.floor(s.planAt/1000):0);o.push(...text);
+  return btoa(String.fromCharCode(...o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unpack(t){
+  const o=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let i=0;
+  const v=()=>{let n=0,m=1,c;do{if(i>=o.length||m>2**49)throw 0;c=o[i++];n+=(c&127)*m;m*=128}while(c>127);return n};
+  const ver=v();if(ver!==1&&ver!==2)throw 0;
+  const max=Date.now()/1000+86400,g=q=>{const n=v(),r=[];if(n>3000)throw 0;let p=0;for(let j=0;j<n;j++){const a=p+v(),e=v(),d=q?Math.floor(e/4):e;if(a<1.5e9||a>max||d<1||d>86400)throw 0;r.push([a,d,q?e%4:0]);p=a}return r};
+  const items=g(ver===2),gone=g().map(x=>x[0]+'-'+x[1]),planAt=v()*1000;
+  return{items:items.map(([a,d,f])=>({a:a*1000,b:(a+d)*1000,...(f?{f}:{})})),gone,planAt,plan:new TextDecoder().decode(o.slice(i)).slice(0,600)}}
+function url(){
+  const base=location.origin+location.pathname+'#c=',gone=s.gone.slice(-20);let n=s.items.length,u;
+  do u=base+pack(s.items.slice(s.items.length-n),gone,s.plan);while(u.length>MAX&&n>0&&(n=Math.max(0,n-5),true));
+  return{u,n}}
+function qr(){
+  const {u,n}=url(),q=qrcode(0,'L');q.addData(u,'Byte');q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+  $('qrsay').textContent=n<s.items.length?`Leia com a câmera do outro celular. Inclui as últimas ${n} contrações.`:'Leia com a câmera do outro celular.'}
+$('other').ontoggle=()=>{if($('other').open){last=null;qr();tick()}};
+$('link').onclick=async()=>{try{await navigator.clipboard.writeText(url().u);$('lmsg').textContent='Pronto para colar na conversa.'}catch{$('lmsg').textContent='Este navegador não permite copiar.'}};
+function receive(){
+  if(!location.hash.startsWith('#c='))return;
+  const h=location.hash.slice(3);history.replaceState(null,'',location.pathname);let d;
+  try{d=unpack(h)}catch{note('QR code incompleto. Leia de novo.');return}
+  read();snap();const before=new Set(s.items.map(key));
+  s.gone=[...new Set([...s.gone,...d.gone])];const gone=new Set(s.gone),all=new Map();
+  for(const x of [...d.items,...s.items])if(!gone.has(key(x))){const y=all.get(key(x)),f=y?.f||x.f;all.set(key(x),f?{...x,f}:x)}
+  s.items=[];for(const x of [...all.values()].sort((x,y)=>sec(x)[0]-sec(y)[0]||sec(x)[1]-sec(y)[1])){const p=s.items.at(-1);if(!p||sec(x)[0]+1>=sec(p)[0]+sec(p)[1])s.items.push(x)}
+  if(d.plan&&(!s.plan||d.planAt>s.planAt)){s.plan=d.plan;s.planAt=d.planAt;$('plan').value=s.plan}
+  const n=s.items.filter(x=>!before.has(key(x))).length;done();
+  note(n?(n===1?'Uma contração nova do outro celular.':`${n} contrações novas do outro celular.`):'Tudo igual ao outro celular.')}
+let nt;const note=t=>{$('note').textContent=t;$('note').hidden=false;clearTimeout(nt);nt=setTimeout(()=>$('note').hidden=true,9000)};
+$('say').insertAdjacentHTML('beforebegin','<p id="note" class="muted" style="text-align:center" role="status" hidden></p>');
+
+/* toques */
+const hide=()=>{$('now').hidden=true};
+const askForce=k=>{pick($('np'),0,n=>{read();const y=s.items.find(q=>key(q)===k);if(y)y.f=n;hide();done()});$('now').hidden=false;$('now').focus({preventScroll:true})};
+$('nx').onclick=hide;
+document.addEventListener('pointerdown',e=>{if(!$('now').contains(e.target))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+$('go').onclick=()=>{hide();snap();if(s.active===null){s.active=Date.now();done();return}
+  const x={a:s.active,b:Math.max(Date.now(),s.active+1000)};put(x);s.active=null;done();if(look.forca)askForce(key(x))};
+$('undo').onclick=()=>{load(JSON.parse(last));last=null;$('plan').value=s.plan;done()};
+function open(x){edit=x;const a=x?x.a:Date.now()-6e4,d=new Date(a-new Date(a).getTimezoneOffset()*6e4);
+  $('dt').textContent=x?'Corrigir':'Acrescentar';$('when').value=d.toISOString().slice(0,19);$('secs').value=x?sec(x)[1]:60;pickEdit(x?.f||0);$('del').hidden=!x;$('err').textContent='';$('dlg').showModal()}
+$('add').onclick=()=>open(null);$('no').onclick=()=>$('dlg').close();
+$('form').onsubmit=e=>{e.preventDefault();const a=new Date($('when').value).getTime(),n=Math.round(+$('secs').value);
+  if(!Number.isFinite(a)||!(n>0)||a+n*1000>Date.now()+1000){$('err').textContent='Horário no futuro. Pode conferir?';return}
+  snap();if(edit)drop(edit);put({a,b:a+n*1000,...(fe?{f:fe}:{})});$('dlg').close();done()};
+$('del').onclick=()=>{snap();drop(edit);$('dlg').close();done()};
+$('clear').onclick=()=>$('sure').showModal();$('keep').onclick=()=>$('sure').close();
+$('yes').onclick=()=>{snap();s.items=[];s.active=null;$('sure').close();done()};
+$('share').onclick=async()=>{
+  const now=Date.now(),n=s.items.length,r=s.items.map((x,i)=>`${day(x.a)}, ${hm(x.a)}, duração ${mmss(x.b-x.a)}${i?`, freq. ${mmss(x.a-s.items[i-1].a)}`:''}${x.f?', '+FORCA[x.f]:''}`).slice(-10).reverse().join('\n');
+  const text=`Contrações, ${day(now)} às ${hm(now)}\n${stats()||'Nenhuma na última hora.'}\n\n${n>10?'Últimas 10:\n':''}${r}`;
+  $('msg').textContent='';
+  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);$('msg').textContent='Pronto para colar na conversa.'}catch{$('msg').textContent='Este navegador não permite compartilhar.'}};
+$('plan').oninput=()=>{s.plan=$('plan').value;s.planAt=Date.now();save();$('other').hidden=!canShare||!(s.items.length||s.plan);if($('other').open)qr()};
+
+/* outra aba aberta no mesmo celular */
+const again=()=>{const p=JSON.stringify(s);read();if(JSON.stringify(s)!==p){last=null;if(document.activeElement!==$('plan'))$('plan').value=s.plan;draw()}};
+addEventListener('storage',e=>{if(e.key===KEY)again()});addEventListener('focus',again);addEventListener('pageshow',again);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});
+addEventListener('hashchange',receive);
+
+const start=o=>{readLook();dress();read();if(!s.items.length&&s.active===null&&o&&o.items)load(o);$('plan').value=s.plan;done();receive();setInterval(tick,500)};
+const h=window.claude?.hot;h?.snapshot?.(()=>s);
+if(h?.ready)h.ready(start);else start(h?.data);
+if('serviceWorker' in navigator&&self===top&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
